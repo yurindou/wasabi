@@ -156,9 +156,9 @@ const _: () = assert!(offset_of!(EfiBootServicesTable, exit_boot_services) == 23
 const _: () = assert!(offset_of!(EfiBootServicesTable, locate_protocol) == 320);
 
 #[repr(C)]
-struct EfiSystemTable {
+pub struct EfiSystemTable {
     _reserved0: [u64; 12],
-    pub boot_services: &'static EfiBootServicesTable,
+    boot_services: &'static EfiBootServicesTable,
 }
 const _: () = assert!(offset_of!(EfiSystemTable, boot_services) == 96);
 impl EfiSystemTable {
@@ -293,3 +293,4 @@ pub fn exit_from_efi_boot_services(
         }
     }
 }
+
