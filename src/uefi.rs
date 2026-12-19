@@ -7,7 +7,7 @@ use core::mem::size_of;
 use core::ptr::null_mut;
 
 type EfiVoid = u8;
-type EfiHandle = u64;
+pub type EfiHandle = u64;
 
 #[repr(C)]
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -130,9 +130,8 @@ pub struct EfiBootServicesTable {
         descriptor_version: *mut u32,
     ) -> EfiStatus,
     _reserved1: [u64; 21],
-    exit_boot_services:
-        extern "win64" fn(image_hndle: EfiHandle, map_key: usize) -> EfiStatus,
-    
+    exit_boot_services: extern "win64" fn(image_hndle: EfiHandle, map_key: usize) -> EfiStatus,
+
     _reserved4: [u64; 10],
     locate_protocol: extern "win64" fn(
         protocol: *const EfiGuid,
@@ -141,7 +140,7 @@ pub struct EfiBootServicesTable {
     ) -> EfiStatus,
 }
 impl EfiBootServicesTable {
-    fn get_memory_map(&self, map: &mut MemoryMapHolder) -> EfiStatus {
+    pub fn get_memory_map(&self, map: &mut MemoryMapHolder) -> EfiStatus {
         (self.get_memory_map)(
             &mut map.memory_map_size,
             map.memory_map_buffer.as_mut_ptr(),
@@ -253,8 +252,8 @@ pub struct VramTextWriter<'a> {
     cursor_y: i64,
 }
 impl<'a> VramTextWriter<'a> {
-    fn new(vram: &'a mut VramBufferInfo) -> Self {
-        Self { 
+    pub fn new(vram: &'a mut VramBufferInfo) -> Self {
+        Self {
             vram,
             cursor_x: 0,
             cursor_y: 0,
@@ -284,13 +283,10 @@ pub fn exit_from_efi_boot_services(
     loop {
         let status = efi_system_table.boot_services.get_memory_map(memory_map);
         assert_eq!(status, EfiStatus::Success);
-        let status = (efi_system_table.boot_services.exit_boot_services)(
-            image_handle,
-            memory_map.map_key,
-        );
+        let status =
+            (efi_system_table.boot_services.exit_boot_services)(image_handle, memory_map.map_key);
         if status == EfiStatus::Success {
             break;
         }
     }
 }
-
