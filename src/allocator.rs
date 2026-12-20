@@ -20,3 +20,19 @@ pub fn round_up_to_nearest_pow2(v: usize) -> Result<usize> {
         .checked_shl(usize::BITS - v.wrapping_sub(1).leading_zeros())
         .ok_or("Out of Range")
 }
+
+/// Vertical bar `|` represents the chunk that has a Header
+/// before: |--prev-------|----self----------------
+/// align:  |------|-------|------|-------|-------|
+/// after:  |-------------||------|----------------
+
+struct Header {
+    next_header: Option<box<Header>>,
+    size: usize,
+    is_allocated: bool,
+    _reserved: usize,
+}
+
+const HEADER_SIZE: usize = size_of::<Header>();
+#[allow(clippy::assertions_on_constants)]
+const _: () = assert!(HEADER_SIZE == 32);
