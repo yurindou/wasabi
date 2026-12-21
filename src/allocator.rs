@@ -68,5 +68,49 @@ impl Header {
     //
     // Note: std::alloc::Layout doc says:
     // > All layouts have an associated size and a power-of-two aligment.
-    
+    fn provide(&mut self, size: usize, align: usize) -> Option<*mut u8> {
+        let size = max(round_up_to_nearest_pow2(size).ok()?, HEADER_SIZE);
+        let align = max(align, HEADER_SIZE);
+        if self.is_allocated() || !self.can_provide(size, align) {
+            None
+        } else {
+            // Each char represents 32-byte chunks.
+            //
+            // |-----|----------------- self ---------|----------
+            // |-----|----------------------          |----------
+            //                                        ^ self.end_addr()
+            //                              |-------|-
+            //                              ^ header_for_allocated
+            //                               ^ allocated_addr
+            //                                      ^ header_for_padding
+            //                                      ^
+            // header_for_allocated_end_addr() self has enough space
+            // to allocate the requested object.
+
+            // Make a Header for the allocated object
+            let mut size_used = 0;
+            let allocated_addr = (self.end_addr() - size) & !(align -1);
+            let mut header_for_allocated = unsafe { Self::new_from_addr(allocated_addr - HEADER_SIZE) };
+            header_for_allocated.is_allocated = true;
+            header_for_allocated.size = size + HEADER_SIZE;
+            size_used += header_for_allocated.size;
+            header_for_allocated.next_header = self.next_header.take();
+            if header_for_allocated.end_addr() != self.end_addr() {
+                // Make a Header fo padding
+                let mut header_for_padding = unsafe {
+                    Self::new_from_addr(header_for_allocated.end_addr())
+                };
+                header_for_padding.is_allocated = false;
+                header_for_padding.size = self.end_addr() - header_for_allocated.end_addr();
+                size_used += header_for_padding.size;
+                header_for_padding.next_header = header_for_allocated.next_header.take();
+                header_for_allocated.next_header = Some(header_for_padding);
+            }
+            // Shrink self
+            assert!(self.size >= size_used + HEADER_SIZE);
+            self.size -= size_used;
+            self.next_header = Some(header_for_allocated);
+            Some(allocated_addr as *mut u8)
+        }
+    }
 }
