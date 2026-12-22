@@ -114,3 +114,30 @@ impl Header {
         }
     }
 }
+impl Drop for Header {
+    fn drop(&mut self) {
+        panic!("Header should not be dropped!");
+    }
+}
+impl fmt::Debug for Header {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(
+            f,
+            "Header @ {:#018X} {{ size: {:#018X}, is_allocated: {} }}",
+            self as *const Header as usize,
+            self.size,
+            self.is_allocated()
+        )
+    }
+}
+
+pub struct FirstFitAllocator {
+    first_header: RefCell<Option<Box<Header>>>,
+}
+
+#[global_allocator]
+pub static  ALLOCATOR: FirstFitAllocator = FirstFitAllocator {
+    first_header: RefCell::new(None),
+};
+
+unsafe impl Sync for FirstFitAllocator {}
