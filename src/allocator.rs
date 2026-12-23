@@ -1,6 +1,6 @@
 extern crate alloc;
 
-use crate::result::Result
+use crate::result::Result;
 use crate::uefi::EfiMemoryDescriptor;
 use crate::uefi::EfiMemoryType;
 use crate::uefi::MemoryMapHolder;
@@ -27,7 +27,7 @@ pub fn round_up_to_nearest_pow2(v: usize) -> Result<usize> {
 /// after:  |-------------||------|----------------
 
 struct Header {
-    next_header: Option<box<Header>>,
+    next_header: Option<Box<Header>>,
     size: usize,
     is_allocated: bool,
     _reserved: usize,
@@ -42,7 +42,7 @@ pub const LAYOUT_PAGE_4K: Layout = unsafe { Layout::from_size_align_unchecked(40
 impl Header {
     fn can_provide(&self, size: usize, align: usize) -> bool {
         // This check is rough - actual size needed may be smaller.
-        // HEADER_SIZE * 2 => oe for allocated region, another for padding.
+        // HEADER_SIZE * 2 => ooe for allocated region, another for padding.
         self.size >= size + HEADER_SIZE * 2 + align
     }
     fn is_allocated(&self) -> bool {
@@ -146,7 +146,7 @@ unsafe impl GlobalAlloc for FirstFitAllocator {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
         self.alloc_with_options(layout)
     }
-    unsafe fn dealloc(&self, ptr: *mut u8, _layout) {
+    unsafe fn dealloc(&self, ptr: *mut u8, _layout: Layout) {
         let mut region = Header::from_allocated_region(ptr);
         region.is_allocated = false;
         Box::leak(region);
@@ -155,13 +155,13 @@ unsafe impl GlobalAlloc for FirstFitAllocator {
 }
 
 impl FirstFitAllocator {
-    pub f alloc_with_options(&self, layout: Layout) -> *mut u8 {
+    pub fn alloc_with_options(&self, layout: Layout) -> *mut u8 {
         let mut header = self.first_header.borrow_mut();
-        let mut header = header.dref_mut();
+        let mut header = header.deref_mut();
         loop {
             match header {
                 Some(e) => match e.provide(layout.size(), layout.align()) {
-                    Some(p) -> break p,
+                    Some(p) => break p,
                     None => {
                         header = e.next_header.borrow_mut();
                         continue;
