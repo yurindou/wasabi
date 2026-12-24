@@ -21,6 +21,11 @@ pub fn round_up_to_nearest_pow2(v: usize) -> Result<usize> {
         .ok_or("Out of Range")
 }
 
+#[test_case]
+fn round_up_to_nearest_pow2_tests() {
+    // unimplemented!("cargo test should fail, right...?")
+}
+
 /// Vertical bar `|` represents the chunk that has a Header
 /// before: |--prev-------|----self----------------
 /// align:  |------|-------|------|-------|-------|
