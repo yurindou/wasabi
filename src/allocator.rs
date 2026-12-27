@@ -23,7 +23,7 @@ pub fn round_up_to_nearest_pow2(v: usize) -> Result<usize> {
 
 #[test_case]
 fn round_up_to_nearest_pow2_tests() {
-    // unimplemented!("cargo test should fail, right...?")
+    unimplemented!("cargo test should fail, right...?")
     // assert_eq!(round_up_to_nearest_pow2(0), Err("Out of range"));
     // assert_eq!(round_up_to_nearest_pow2(1), Ok(1));
     // assert_eq!(round_up_to_nearest_pow2(2), Ok(2));

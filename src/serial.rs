@@ -1,7 +1,7 @@
 use crate::x86::busy_loop_hint;
 use crate::x86::read_io_port_u8;
 use crate::x86::write_io_port_u8;
-use core:: fmt;
+use core::fmt;
 
 // c.f. https://wiki.osdev.org/Serial_Ports
 
