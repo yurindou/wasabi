@@ -30,7 +30,7 @@ impl SerialPort{
         // Enable FIFO, clear them, with 14-byte threshold
         write_io_port_u8(self.base + 2, 0xC7);
         // IRQs enabled, RTS/DSR set
-        write_io_port_u8(self.base + 1, 0x0B);
+        write_io_port_u8(self.base + 4, 0x0B);
     }
     pub fn send_char(&self, c: char) {
         while (read_io_port_u8(self.base + 5) & 0x20) == 0 {
