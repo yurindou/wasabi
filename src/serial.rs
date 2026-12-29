@@ -8,7 +8,7 @@ use core::fmt;
 pub struct SerialPort {
     base: u16,
 }
-impl SerialPort{
+impl SerialPort {
     pub fn new(base: u16) -> Self {
         Self { base }
     }

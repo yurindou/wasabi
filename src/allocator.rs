@@ -23,18 +23,18 @@ pub fn round_up_to_nearest_pow2(v: usize) -> Result<usize> {
 
 #[test_case]
 fn round_up_to_nearest_pow2_tests() {
-    unimplemented!("cargo test should fail, right...?")
-    // assert_eq!(round_up_to_nearest_pow2(0), Err("Out of range"));
-    // assert_eq!(round_up_to_nearest_pow2(1), Ok(1));
-    // assert_eq!(round_up_to_nearest_pow2(2), Ok(2));
-    // assert_eq!(round_up_to_nearest_pow2(3), Ok(4));
-    // assert_eq!(round_up_to_nearest_pow2(4), Ok(4));
-    // assert_eq!(round_up_to_nearest_pow2(5), Ok(8));
-    // assert_eq!(round_up_to_nearest_pow2(6), Ok(8));
-    // assert_eq!(round_up_to_nearest_pow2(7), Ok(8));
-    // assert_eq!(round_up_to_nearest_pow2(8), Ok(8));
-    // assert_eq!(round_up_to_nearest_pow2(9), Ok(16));
-    // assert_eq!(round_up_to_nearest_pow2(9), Ok(16));
+    // unimplemented!("cargo test should fail, right...?")
+    assert_eq!(round_up_to_nearest_pow2(0), Err("Out of range"));
+    assert_eq!(round_up_to_nearest_pow2(1), Ok(1));
+    assert_eq!(round_up_to_nearest_pow2(2), Ok(2));
+    assert_eq!(round_up_to_nearest_pow2(3), Ok(4));
+    assert_eq!(round_up_to_nearest_pow2(4), Ok(4));
+    assert_eq!(round_up_to_nearest_pow2(5), Ok(8));
+    assert_eq!(round_up_to_nearest_pow2(6), Ok(8));
+    assert_eq!(round_up_to_nearest_pow2(7), Ok(8));
+    assert_eq!(round_up_to_nearest_pow2(8), Ok(8));
+    assert_eq!(round_up_to_nearest_pow2(9), Ok(16));
+    assert_eq!(round_up_to_nearest_pow2(9), Ok(16));
 }
 
 /// Vertical bar `|` represents the chunk that has a Header
@@ -75,7 +75,7 @@ impl Header {
             is_allocated: false,
             _reserved: 0,
         });
-        Box::from_raw(addr as * mut Header)
+        Box::from_raw(addr as *mut Header)
     }
     unsafe fn from_allocated_region(addr: *mut u8) -> Box<Header> {
         let header = addr.sub(HEADER_SIZE) as *mut Header;
@@ -105,17 +105,17 @@ impl Header {
 
             // Make a Header for the allocated object
             let mut size_used = 0;
-            let allocated_addr = (self.end_addr() - size) & !(align -1);
-            let mut header_for_allocated = unsafe { Self::new_from_addr(allocated_addr - HEADER_SIZE) };
+            let allocated_addr = (self.end_addr() - size) & !(align - 1);
+            let mut header_for_allocated =
+                unsafe { Self::new_from_addr(allocated_addr - HEADER_SIZE) };
             header_for_allocated.is_allocated = true;
             header_for_allocated.size = size + HEADER_SIZE;
             size_used += header_for_allocated.size;
             header_for_allocated.next_header = self.next_header.take();
             if header_for_allocated.end_addr() != self.end_addr() {
                 // Make a Header fo padding
-                let mut header_for_padding = unsafe {
-                    Self::new_from_addr(header_for_allocated.end_addr())
-                };
+                let mut header_for_padding =
+                    unsafe { Self::new_from_addr(header_for_allocated.end_addr()) };
                 header_for_padding.is_allocated = false;
                 header_for_padding.size = self.end_addr() - header_for_allocated.end_addr();
                 size_used += header_for_padding.size;
@@ -152,7 +152,7 @@ pub struct FirstFitAllocator {
 }
 
 #[global_allocator]
-pub static  ALLOCATOR: FirstFitAllocator = FirstFitAllocator {
+pub static ALLOCATOR: FirstFitAllocator = FirstFitAllocator {
     first_header: RefCell::new(None),
 };
 
@@ -220,5 +220,21 @@ impl FirstFitAllocator {
         // It's okay not to be sorted the headers as this point
         // since all the regions written in memory maps are not contiguous
         // so that they can't be merged anyway
+    }
+}
+
+#[cfg(test)]
+mod test {
+    use super::*;
+    use alloc::vec;
+
+    #[test_case]
+    fn malloc_iterate_free_and_alloc() {
+        use alloc::vec::Vec;
+        for i in 0..1000 {
+            let mut vec = Vec::new();
+            vec.resize(1, 10);
+            // vec will be deallocated at the end of this scope
+        }
     }
 }

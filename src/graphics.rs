@@ -167,6 +167,12 @@ pub fn draw_test_pattern<T: Bitmap>(buf: &mut T) {
             let _ = draw_line(buf, 0xffffff, left + *x0, *y0, left + *x1, *y1);
         }
     }
-    draw_str_fg(buf, left, h * colors.len() as i64, 0x00ff00, "0123456789000");
+    draw_str_fg(
+        buf,
+        left,
+        h * colors.len() as i64,
+        0x00ff00,
+        "0123456789000",
+    );
     draw_str_fg(buf, left, h * colors.len() as i64 + 16, 0x00ff00, "ABCDEF");
 }

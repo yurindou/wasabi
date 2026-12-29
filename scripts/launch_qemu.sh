@@ -23,6 +23,6 @@ elif [ $RETCODE -eq 3 ]; then
   printf "\nPASS\n"
   exit 0
 else
-  printf "\nFAIL: QEMU returned $RETCOE\n"
+  printf "\nFAIL: QEMU returned $RETCODE\n"
   exit 1
 fi
