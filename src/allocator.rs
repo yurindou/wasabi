@@ -244,8 +244,7 @@ mod test {
         for align in [1, 2, 4, 8, 16, 32, 4096] {
             for e in pointers.iter_mut() {
                 *e = ALLOCATOR.alloc_with_options(
-                    Layout::from_size_align(1234, align)
-                        .expect("Failed to create Layout"),
+                    Layout::from_size_align(1234, align).expect("Failed to create Layout"),
                 );
                 assert!(*e as usize != 0);
                 assert!((*e as usize) % align == 0);
@@ -259,8 +258,7 @@ mod test {
             let mut pointers = [null_mut::<u8>(); 100];
             for e in pointers.iter_mut() {
                 *e = ALLOCATOR.alloc_with_options(
-                    Layout::from_size_align(1234, align)
-                        .expect("Failed to create Layout"),
+                    Layout::from_size_align(1234, align).expect("Failed to create Layout"),
                 );
                 assert!(*e as usize != 0);
                 assert!((*e as usize) % align == 0);
@@ -311,7 +309,7 @@ mod test {
             let (i, (layout, pointer)) = e;
             *pointer = ALLOCATOR.alloc_with_options(*layout);
             for k in 0..layout.size() {
-                unsafe { *pointer.add(k) = i as u8}
+                unsafe { *pointer.add(k) = i as u8 }
             }
         }
         for e in allocations.iter().zip(pointers.iter_mut()).enumerate() {
@@ -350,7 +348,7 @@ mod test {
             let (i, (layout, pointer)) = e;
             *pointer = ALLOCATOR.alloc_with_options(*layout);
             for k in 0..layout.size() {
-                unsafe { *pointer.add(k) = i as u8}
+                unsafe { *pointer.add(k) = i as u8 }
             }
         }
         for e in allocations.iter().zip(pointers.iter_mut()).enumerate() {
